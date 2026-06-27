@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog Belajar — CMS Pribadi</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== HEADER ===== */
+        .site-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 28px 0 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.95);
+        }
+        .site-header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .site-title {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #0f172a;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .site-title span {
+            color: #4f46e5;
+        }
+        .site-nav {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .site-nav a {
+            color: #475569;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .site-nav a:hover {
+            color: #4f46e5;
+        }
+        .site-nav a.active {
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .site-nav .btn-new {
+            background: #4f46e5;
+            color: white !important;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .site-nav .btn-new:hover {
+            background: #4338ca;
+            transform: translateY(-1px);
+        }
+        .site-nav .btn-admin {
+            background: #f1f5f9;
+            color: #1e293b !important;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .site-nav .btn-admin:hover {
+            background: #e2e8f0;
+        }
+
+        /* ===== PAGE SECTIONS ===== */
+        .page-section {
+            display: none;
+            padding: 20px 0 40px;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        /* ===== HERO (Beranda) ===== */
+        .hero {
+            text-align: center;
+            padding: 20px 0 36px;
+        }
+        .hero h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .hero p {
+            color: #64748b;
+            font-size: 18px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* ===== TENTANG & KONTAK ===== */
+        .page-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px 36px;
+            border: 1px solid #e9ecef;
+            margin-top: 12px;
+            min-height: 200px;
+        }
+        .page-content h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+        .page-content p {
+            color: #334155;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        .page-content .avatar-large {
+            width: 120px;
+            height: 120px;
+            background: #4f46e5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            font-weight: 600;
+            margin: 0 auto 20px;
+        }
+        .page-content .social-links {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .page-content .social-links a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .page-content .social-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== EDITOR ARTIKEL ===== */
+        .editor-section {
+            background: white;
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 40px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            border: 1px solid #e9ecef;
+            display: none;
+        }
+        .editor-section.visible {
+            display: block;
+        }
+        .editor-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #0f172a;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: 4px;
+        }
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .form-group textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+        .form-row {
+            display: flex;
+            gap: 16px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .editor-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        .btn-secondary {
+            background: #e9ecef;
+            color: #1e293b;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        /* ===== LIST ARTIKEL ===== */
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .posts-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .posts-header .post-count {
+            color: #64748b;
+            font-size: 14px;
+        }
+        .article-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            transition: 0.2s;
+        }
+        .article-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .article-card .title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+        .article-card .meta {
+            font-size: 14px;
+            color: #64748b;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .article-card .meta .category {
+            background: #f1f5f9;
+            color: #4f46e5;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .article-card .excerpt {
+            font-size: 16px;
+            color: #334155;
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+        .article-card .actions {
+            display: flex;
+            gap: 12px;
+        }
+        .article-card .actions button {
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+        .article-card .actions .edit-btn {
+            color: #4f46e5;
+        }
+        .article-card .actions .edit-btn:hover {
+            background: #f1f5f9;
+        }
+        .article-card .actions .delete-btn {
+            color: #ef4444;
+        }
+        .article-card .actions .delete-btn:hover {
+            background: #fee2e2;
+        }
+
+        /* ===== EMPTY ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        .empty-state .icon {
+            font-size: 56px;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .empty-state h3 {
+            font-size: 20px;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        /* ===== ADMIN PANEL (Edit Halaman) ===== */
+        .admin-panel {
+            background: white;
+            border-radius: 16px;
+            padding: 28px 32px;
+            border: 2px solid #4f46e5;
+            margin-top: 20px;
+            display: none;
+        }
+        .admin-panel.visible {
+            display: block;
+        }
+        .admin-panel h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 20px;
+        }
+        .admin-panel .form-group {
+            margin-bottom: 14px;
+        }
+        .admin-panel .form-group label {
+            font-weight: 600;
+        }
+        .admin-panel .form-group textarea {
+            min-height: 100px;
+        }
+        .admin-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        /* ===== FOOTER ===== */
+        .site-footer {
+            text-align: center;
+            padding: 40px 0 30px;
+            border-top: 1px solid #e9ecef;
+            margin-top: 40px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+        .site-footer strong {
+            color: #475569;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .site-header .container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .site-nav {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+            .article-card {
+                padding: 18px 20px;
+            }
+            .article-card .title {
+                font-size: 19px;
+            }
+            .editor-section,
+            .admin-panel,
+            .page-content {
+                padding: 20px;
+            }
+            .hero h2 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="site-header">
+        <div class="container">
+            <div class="site-title" onclick="navigateTo('home')" id="blogTitleDisplay">📘 <span>Belajar</span>Ku</div>
+            <nav class="site-nav">
+                <a onclick="navigateTo('home')" id="nav-home" class="active">Beranda</a>
+                <a onclick="navigateTo('about')" id="nav-about">Tentang</a>
+                <a onclick="navigateTo('contact')" id="nav-contact">Kontak</a>
+                <a class="btn-new" id="newPostBtn">+ Artikel Baru</a>
+                <a class="btn-admin" id="adminBtn">⚙️ Kelola Halaman</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="container">
+
+        <!-- ===== ADMIN PANEL (Edit Semua Halaman) ===== -->
+        <section class="admin-panel" id="adminPanel">
+            <h3>⚙️ Kelola Konten Halaman</h3>
+            <form id="adminForm">
+                <div class="form-group">
+                    <label>Judul Blog (Header)</label>
+                    <input type="text" id="adminBlogTitle" placeholder="Contoh: BelajarKu">
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi Blog (Hero)</label>
+                    <textarea id="adminHeroDesc" placeholder="Contoh: Dokumentasi perjalanan belajar"></textarea>
+                </div>
+                <hr style="margin: 16px 0; border: 0; border-top: 1px solid #e9ecef;">
+                <div class="form-group">
+                    <label>Konten Halaman Tentang</label>
+                    <textarea id="adminAboutContent" rows="6" placeholder="Tulis tentang diri Anda..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Konten Halaman Kontak</label>
+                    <textarea id="adminContactContent" rows="6" placeholder="Tulis informasi kontak Anda..."></textarea>
+                </div>
+                <div class="admin-actions">
+                    <button type="submit" class="btn-primary">💾 Simpan Semua</button>
+                    <button type="button" class="btn-secondary" id="closeAdminBtn">Tutup</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===== HALAMAN BERANDA ===== -->
+        <section class="page-section active" id="page-home">
+            <!-- Hero -->
+            <div class="hero">
+                <h2 id="heroTitle">Catatan Proses Belajar</h2>
+                <p id="heroDesc">Dokumentasi perjalanan belajar — dari pemula hingga mahir.</p>
+            </div>
+
+            <!-- Editor Artikel -->
+            <section class="editor-section" id="editorSection">
+                <h3 id="editorTitle">✍️ Tulis Artikel Baru</h3>
+                <form id="articleForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="articleTitle">Judul Artikel</label>
+                            <input type="text" id="articleTitle" placeholder="Contoh: Memahami Asynchronous JavaScript" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="articleCategory">Kategori</label>
+                            <select id="articleCategory">
+                                <option value="Umum">Umum</option>
+                                <option value="Frontend">Frontend</option>
+                                <option value="Backend">Backend</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Matematika">Matematika</option>
+                                <option value="Bahasa">Bahasa</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="articleContent">Isi Artikel</label>
+                        <textarea id="articleContent" placeholder="Tuliskan apa yang kamu pelajari..." required></textarea>
+                    </div>
+                    <div class="editor-actions">
+                        <button type="submit" class="btn-primary" id="submitBtn">📌 Terbitkan</button>
+                        <button type="button" class="btn-secondary" id="cancelBtn">Batal</button>
+                    </div>
+                    <input type="hidden" id="editId" value="">
+                </form>
+            </section>
+
+            <!-- Daftar Artikel -->
+            <section>
+                <div class="posts-header">
+                    <h2>📚 Semua Artikel</h2>
+                    <span class="post-count" id="postCount">0 artikel</span>
+                </div>
+                <div id="postsContainer"></div>
+            </section>
+        </section>
+
+        <!-- ===== HALAMAN TENTANG ===== -->
+        <section class="page-section" id="page-about">
+            <div class="page-content" id="aboutContent">
+                <div class="avatar-large">📖</div>
+                <h2>Tentang Saya</h2>
+                <p>Halo! Saya adalah seorang pembelajar seumur hidup yang mendokumentasikan setiap proses belajar di sini.</p>
+                <p>Blog ini adalah catatan perjalanan saya dalam memahami berbagai hal.</p>
+                <div class="social-links">
+                    <a href="#">📧 Email</a>
+                    <a href="#">🐦 Twitter</a>
+                    <a href="#">💼 LinkedIn</a>
+                    <a href="#">🐙 GitHub</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== HALAMAN KONTAK ===== -->
+        <section class="page-section" id="page-contact">
+            <div class="page-content" id="contactContent">
+                <h2>📬 Hubungi Saya</h2>
+                <p>Silakan hubungi saya melalui salah satu cara di bawah ini:</p>
+                <div style="margin: 20px 0 12px;">
+                    <p><strong>📧 Email:</strong> <a href="mailto:email@anda.com">email@anda.com</a></p>
+                    <p><strong>🐦 Twitter:</strong> <a href="#">@username</a></p>
+                    <p><strong>💼 LinkedIn:</strong> <a href="#">linkedin.com/in/username</a></p>
+                    <p><strong>🐙 GitHub:</strong> <a href="#">github.com/username</a></p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; 2026 <strong id="footerBlogName">BelajarKu</strong> — Blog pribadi untuk mendokumentasikan proses belajar.</p>
+        </div>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        // ============================================================
+        // DATA UTAMA
+        // ============================================================
+        // Data default
+        const defaultData = {
+            blogTitle: 'BelajarKu',
+            heroDesc: 'Dokumentasi perjalanan belajar — dari pemula hingga mahir.',
+            aboutContent: `
+                <div class="avatar-large">📖</div>
+                <h2>Tentang Saya</h2>
+                <p>Halo! Saya adalah seorang <strong>pembelajar seumur hidup</strong> yang mendokumentasikan 
+                setiap proses belajar di sini. Blog ini adalah catatan perjalanan saya dalam memahami 
+                berbagai hal — dari teknologi, matematika, bahasa, hingga ilmu pengetahuan lainnya.</p>
+                <p>Saya percaya bahwa <em>"berbagi ilmu adalah cara terbaik untuk benar-benar memahaminya"</em>. 
+                Karena itu, semua artikel di sini saya tulis dengan jujur, termasuk kesulitan yang saya alami 
+                dan bagaimana saya mengatasinya.</p>
+                <p>Jika ada pertanyaan atau ingin berdiskusi, jangan ragu untuk menghubungi saya melalui 
+                halaman Kontak.</p>
+                <div class="social-links">
+                    <a href="#">📧 Email</a>
+                    <a href="#">🐦 Twitter</a>
+                    <a href="#">💼 LinkedIn</a>
+                    <a href="#">🐙 GitHub</a>
+                </div>
+            `,
+            contactContent: `
+                <h2>📬 Hubungi Saya</h2>
+                <p>Punya pertanyaan, saran, atau ingin berdiskusi tentang artikel yang saya tulis? 
+                Silakan hubungi saya melalui salah satu cara di bawah ini:</p>
+                <div style="margin: 20px 0 12px;">
+                    <p><strong>📧 Email:</strong> <a href="mailto:email@anda.com">email@anda.com</a></p>
+                    <p><strong>🐦 Twitter:</strong> <a href="#">@username</a></p>
+                    <p><strong>💼 LinkedIn:</strong> <a href="#">linkedin.com/in/username</a></p>
+                    <p><strong>🐙 GitHub:</strong> <a href="#">github.com/username</a></p>
+                </div>
+                <p style="font-size: 14px; color: #64748b;">
+                    * Silakan ganti tautan di atas dengan akun sosial media Anda sendiri.
+                </p>
+            `
+        };
+
+        // Load data dari localStorage, atau gunakan default
+        let siteData = JSON.parse(localStorage.getItem('siteData')) || { ...defaultData };
+
+        // Artikel
+        let articles = JSON.parse(localStorage.getItem('blogArticles')) || [];
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        // Header & Hero
+        const blogTitleDisplay = document.getElementById('blogTitleDisplay');
+        const heroTitle = document.getElementById('heroTitle');
+        const heroDesc = document.getElementById('heroDesc');
+        const footerBlogName = document.getElementById('footerBlogName');
+
+        // Admin
+        const adminPanel = document.getElementById('adminPanel');
+        const adminBtn = document.getElementById('adminBtn');
+        const closeAdminBtn = document.getElementById('closeAdminBtn');
+        const adminForm = document.getElementById('adminForm');
+        const adminBlogTitle = document.getElementById('adminBlogTitle');
+        const adminHeroDesc = document.getElementById('adminHeroDesc');
+        const adminAboutContent = document.getElementById('adminAboutContent');
+        const adminContactContent = document.getElementById('adminContactContent');
+
+        // Halaman konten
+        const aboutContent = document.getElementById('aboutContent');
+        const contactContent = document.getElementById('contactContent');
+
+        // Editor artikel
+        const editorSection = document.getElementById('editorSection');
+        const editorTitle = document.getElementById('editorTitle');
+        const articleForm = document.getElementById('articleForm');
+        const titleInput = document.getElementById('articleTitle');
+        const categorySelect = document.getElementById('articleCategory');
+        const contentInput = document.getElementById('articleContent');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const editIdInput = document.getElementById('editId');
+        const newPostBtn = document.getElementById('newPostBtn');
+        const postsContainer = document.getElementById('postsContainer');
+        const postCount = document.getElementById('postCount');
+
+        // ============================================================
+        // NAVIGASI
+        // ============================================================
+        const pages = {
+            home: document.getElementById('page-home'),
+            about: document.getElementById('page-about'),
+            contact: document.getElementById('page-contact')
+        };
+        const navLinks = {
+            home: document.getElementById('nav-home'),
+            about: document.getElementById('nav-about'),
+            contact: document.getElementById('nav-contact')
+        };
+
+        function navigateTo(page) {
+            Object.values(pages).forEach(el => el.classList.remove('active'));
+            if (pages[page]) pages[page].classList.add('active');
+            Object.values(navLinks).forEach(el => el.classList.remove('active'));
+            if (navLinks[page]) navLinks[page].classList.add('active');
+            
+            if (page !== 'home' && editorSection.classList.contains('visible')) {
+                hideEditor();
+            }
+            if (adminPanel.classList.contains('visible')) {
+                adminPanel.classList.remove('visible');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ============================================================
+        // RENDER SEMUA KONTEN
+        // ============================================================
+        function renderAll() {
+            // Header & Hero
+            blogTitleDisplay.innerHTML = `📘 <span>${escapeHtml(siteData.blogTitle)}</span>`;
+            heroTitle.textContent = siteData.blogTitle;
+            heroDesc.textContent = siteData.heroDesc;
+            footerBlogName.textContent = siteData.blogTitle;
+
+            // Halaman Tentang
+            aboutContent.innerHTML = siteData.aboutContent;
+
+            // Halaman Kontak
+            contactContent.innerHTML = siteData.contactContent;
+
+            // Artikel
+            renderPosts();
+        }
+
+        // ============================================================
+        // SIMPAN DATA SITUS
+        // ============================================================
+        function saveSiteData() {
+            localStorage.setItem('siteData', JSON.stringify(siteData));
+            renderAll();
+        }
+
+        // ============================================================
+        // ADMIN PANEL
+        // ============================================================
+        adminBtn.addEventListener('click', () => {
+            // Isi form dengan data saat ini
+            adminBlogTitle.value = siteData.blogTitle;
+            adminHeroDesc.value = siteData.heroDesc;
+            adminAboutContent.value = siteData.aboutContent;
+            adminContactContent.value = siteData.contactContent;
+            
+            adminPanel.classList.toggle('visible');
+            if (adminPanel.classList.contains('visible')) {
+                // Tutup editor jika terbuka
+                if (editorSection.classList.contains('visible')) hideEditor();
+                adminPanel.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        closeAdminBtn.addEventListener('click', () => {
+            adminPanel.classList.remove('visible');
+        });
+
+        adminForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            siteData.blogTitle = adminBlogTitle.value.trim() || 'BelajarKu';
+            siteData.heroDesc = adminHeroDesc.value.trim() || 'Dokumentasi perjalanan belajar';
+            siteData.aboutContent = adminAboutContent.value.trim() || '<h2>Tentang Saya</h2><p>Silakan edit konten ini.</p>';
+            siteData.contactContent = adminContactContent.value.trim() || '<h2>Kontak</h2><p>Silakan edit konten ini.</p>';
+            saveSiteData();
+            adminPanel.classList.remove('visible');
+            alert('✅ Semua konten berhasil disimpan!');
+        });
+
+        // ============================================================
+        // ARTIKEL
+        // ============================================================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getExcerpt(content, length = 120) {
+            if (content.length <= length) return content;
+            return content.substring(0, length) + '...';
+        }
+
+        function formatDate(timestamp) {
+            const d = new Date(timestamp);
+            return d.toLocaleDateString('id-ID', {
+                day: '2-digit', month: 'long', year: 'numeric'
+            }) + ' ' + d.toLocaleTimeString('id-ID', {
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function renderPosts() {
+            if (articles.length === 0) {
+                postsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <span class="icon">📝</span>
+                        <h3>Belum ada artikel</h3>
+                        <p>Klik tombol "Artikel Baru" untuk mulai menulis.</p>
+                    </div>
+                `;
+                postCount.textContent = '0 artikel';
+                return;
+            }
+
+            const sorted = [...articles].sort((a, b) => b.timestamp - a.timestamp);
+            postsContainer.innerHTML = sorted.map(article => `
+                <article class="article-card">
+                    <div class="title">${escapeHtml(article.title)}</div>
+                    <div class="meta">
+                        <span>${formatDate(article.timestamp)}</span>
+                        <span class="category">${escapeHtml(article.category)}</span>
+                    </div>
+                    <div class="excerpt">${escapeHtml(getExcerpt(article.content))}</div>
+                    <div class="actions">
+                        <button class="edit-btn" data-id="${article.id}">✏️ Edit</button>
+                        <button class="delete-btn" data-id="${article.id}">🗑 Hapus</button>
+                    </div>
+                </article>
+            `).join('');
+
+            postCount.textContent = `${articles.length} artikel`;
+
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', handleEdit);
+            });
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', handleDelete);
+            });
+        }
+
+        function saveArticles() {
+            localStorage.setItem('blogArticles', JSON.stringify(articles));
+            renderPosts();
+        }
+
+        function showEditor(mode = 'new', article = null) {
+            navigateTo('home');
+            if (adminPanel.classList.contains('visible')) {
+                adminPanel.classList.remove('visible');
+            }
+            editorSection.classList.add('visible');
+            if (mode === 'new') {
+                editorTitle.textContent = '✍️ Tulis Artikel Baru';
+                submitBtn.textContent = '📌 Terbitkan';
+                articleForm.reset();
+                editIdInput.value = '';
+                titleInput.focus();
+            } else if (mode === 'edit' && article) {
+                editorTitle.textContent = '✏️ Edit Artikel';
+                submitBtn.textContent = '💾 Simpan Perubahan';
+                titleInput.value = article.title;
+                categorySelect.value = article.category;
+                contentInput.value = article.content;
+                editIdInput.value = article.id;
+                titleInput.focus();
+            }
+            editorSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function hideEditor() {
+            editorSection.classList.remove('visible');
+            articleForm.reset();
+            editIdInput.value = '';
+        }
+
+        function handleEdit(e) {
+            const id = Number(e.target.dataset.id);
+            const article = articles.find(a => a.id === id);
+            if (article) showEditor('edit', article);
+        }
+
+        function handleDelete(e) {
+            const id = Number(e.target.dataset.id);
+            if (confirm('Yakin ingin menghapus artikel ini?')) {
+                articles = articles.filter(a => a.id !== id);
+                saveArticles();
+                if (editIdInput.value === String(id)) hideEditor();
+            }
+        }
+
+        articleForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = titleInput.value.trim();
+            const category = categorySelect.value;
+            const content = contentInput.value.trim();
+            const editId = editIdInput.value;
+
+            if (!title || !content) {
+                alert('Judul dan isi artikel harus diisi!');
+                return;
+            }
+
+            if (editId) {
+                const id = Number(editId);
+                const index = articles.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    articles[index] = { ...articles[index], title, category, content, updatedAt: Date.now() };
+                }
+            } else {
+                articles.push({ id: Date.now(), title, category, content, timestamp: Date.now(), updatedAt: null });
+            }
+
+            saveArticles();
+            hideEditor();
+        });
+
+        newPostBtn.addEventListener('click', () => showEditor('new'));
+        cancelBtn.addEventListener('click', hideEditor);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && editorSection.classList.contains('visible')) hideEditor();
+            if (e.key === 'Escape' && adminPanel.classList.contains('visible')) adminPanel.classList.remove('visible');
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        renderAll();
+    </script>
+
+</body>
+</html>
